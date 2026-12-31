@@ -36,7 +36,7 @@
       for(const [m,t] of Object.entries(r.totals))cells(totals,[labels[m],t.a,t.b,t.delta,t.compared_keys,t.reason?reasons[t.reason]:"Готово по подтверждённым условиям"]);
       const hr=create("tr");for(const n of ["Дата","Кампания","Статус / A:B",...r.metrics.map(m=>labels[m]+" · A / B / Δ")])hr.append(create("th",n));thead.append(hr);
       current=r;$("statusFilter").value="";$("query").value="";filter();$("report2").hidden=false;state("Проверка завершена.");
-    }catch(e){state("Не удалось сверить: "+e.message,true);}
+    }catch(e){state("Не удалось сверить: "+(typeof MarketingPresentation!=="undefined"?MarketingPresentation.explainError(e.message):e.message),true);}
   }
   function displayKey(value) {
     return value.replace(/^ +| +$| {2,}|[\u00ad\u00a0\u1680\u180e\u2000-\u200f\u2028\u2029\u202f\u205f\u2060\u3000\ufeff]/gu, part=>Array.from(part,c=>c===" "?"␠":"[U+"+c.codePointAt(0).toString(16).toUpperCase().padStart(4,"0")+"]").join(""));

@@ -34,7 +34,7 @@
         td.append(bar,el("span",entry.share+"%"));tr.append(el("td",entry.name||"(без названия)"),el("td",entry.amount),td);$("mix").append(tr);
       }
       current=r;$("report").hidden=false;state("Проверка завершена.");
-    }catch(e){state("Не удалось построить отчёт: "+e.message,true);}
+    }catch(e){state("Не удалось построить отчёт: "+(typeof MarketingPresentation!=="undefined"?MarketingPresentation.explainError(e.message):e.message),true);}
   }
   $("demo").addEventListener("click",()=>{version++;$("file").value="";$("sep").value="";$("mark").value=".";input=[demo,"Демонстрационный отчёт"];show(...input);});
   $("file").addEventListener("change",async()=>{

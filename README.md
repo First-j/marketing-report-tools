@@ -161,6 +161,6 @@ node --test tests/test_budget.js tests/test_drivers.js tests/test_experiments.js
 
 Optional real Chromium regression for budget source replacement and asynchronous file reads: install Playwright for development and its Chromium, or point `BUDGET_CHROMIUM` to an installed compatible browser; then run `python tests/browser_budget.py`. This is not needed to run the tools or the standard unit tests.
 
-The suite navigation test checks local assets, page linking and network-blocking CSP on each page. Financial/business input remains the user's responsibility; all committed example data is fictional.
+The suite navigation test checks local assets, page linking and network-blocking CSP on each page. For optional browser responsive testing with installed Playwright/Chromium, set `RESPONSIVE_CHROMIUM` to the browser binary (or use Playwright's installed Chromium) and run `python tests/browser_responsive.py`. It exercises 12 CSS viewports, including touch/mobile emulation, dynamic table scroll cues, keyboard focus, local error states and long filenames. This is Chromium emulation, not testing Safari, Firefox or physical devices. Financial/business input remains the user's responsibility; all committed example data is fictional.
 
 Released under the [MIT License](LICENSE).

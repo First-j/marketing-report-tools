@@ -1,0 +1,108 @@
+/* Shared presentation and keyboard/touch affordances; no runtime dependencies. */
+main {
+  width:100%;
+  max-width:1160px;
+  padding-inline:clamp(14px,2.2vw,28px);
+}
+header { padding-block:18px; }
+.brand { min-width:0; overflow-wrap:anywhere; }
+.brand i { flex:none; }
+.tag { flex:none; }
+.intro { padding-top:clamp(24px,3.5vw,42px); padding-bottom:clamp(16px,2vw,25px); }
+.intro h1 { text-wrap:balance; overflow-wrap:anywhere; }
+h2,h3,label,footer,figcaption,.statuspill { overflow-wrap:anywhere; }
+.panel { box-shadow:0 2px 12px rgba(21,45,40,.045); }
+.numbers strong { font-weight:750; }
+.filters > *, .columns > *, .sourcebox, .pagination > * { min-width:0; max-width:100%; }
+p,#source,#mappingNote,#aname,#bname,#result-source,#source-note { overflow-wrap:anywhere; }
+input,select,textarea { min-width:0; max-width:100%; }
+button,select,input:not([type=checkbox]):not([type=radio]),textarea { font-size:16px; }
+button,select,input:not([type=checkbox]):not([type=radio]) { min-height:44px; }
+input[type=file] { width:min(100%,30rem); }
+input[type=file]::file-selector-button { font:inherit; }
+textarea { font-size:16px; }
+input[type=checkbox],input[type=radio] { inline-size:18px; block-size:18px; vertical-align:middle; }
+:is(a,button,input,select,textarea,summary,[tabindex]):focus-visible { outline:3px solid #94510c; outline-offset:3px; }
+#suite-navigation a { min-height:44px; font-size:14px; }
+#suite-navigation a:focus-visible { outline:3px solid #94510c; outline-offset:3px; }
+.scroll,.driver-table {
+  max-width:100%;
+  overflow-x:auto;
+  overscroll-behavior-inline:contain;
+  scrollbar-color:#78978b #edf3ee;
+  scrollbar-width:auto;
+  border-radius:5px;
+}
+th { color:#244c40; background:#eef4ef; }
+tbody tr:nth-child(even) { background:#f8faf8; }
+.scroll-hint {
+  margin:10px 0 6px;
+  padding:6px 9px;
+  background:#edf3ee;
+  border-left:3px solid #39836c;
+  color:#254e42;
+  font-size:13px;
+  font-weight:650;
+  max-width:none;
+}
+.scroll-hint[hidden] {display:none !important;}
+.scroll[data-overflow="true"],.driver-table[data-overflow="true"] { border:1px solid #c7d7ce; padding:1px; }
+@media(max-width:600px) {
+  header { padding-block:14px; gap:10px; }
+  #suite-navigation { margin-top:10px; padding:5px; gap:4px; }
+  #suite-navigation a { padding:9px 6px; }
+  .panel { padding:16px; }
+  .sectionhead { align-items:flex-start; }
+  .filters { align-items:flex-start; gap:10px; }
+  button { white-space:normal; }
+  #daily { font-size:16px; }
+}
+@media(max-width:350px) {
+  main { padding-inline:10px; }
+  .brand { font-size:14px; }
+  .tag { font-size:10px; }
+  .panel,.sourcebox { padding:12px; }
+  .numbers { gap:7px; }
+  .numbers div { padding:9px; }
+  .numbers strong { font-size:18px; }
+}
+
+/* Keep amounts intact; wide grids are scroll regions rather than broken numbers. */
+#metrics td:nth-child(2),#mix td:nth-child(2),#totals2 td:nth-child(2),
+#totals2 td:nth-child(3),#totals2 td:nth-child(4),#totals2 td:nth-child(5),
+#calendar td:nth-child(n+3),#intervals td:nth-child(n+2),.driver-table td:nth-child(n+2) {
+  white-space:nowrap;
+}
+#rowBody td.nums { white-space:pre; max-width:none; }
+.panel .scroll-hint { max-width:none; }
+
+@media (min-width:521px) and (max-width:999px) {
+  #result #metrics { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+@media (min-width:1000px) {
+  #result #metrics { grid-template-columns:repeat(6,minmax(0,1fr)); }
+}
+#report,#report2,#result,#drivers-results,#experiment-result { scroll-margin-block-start:12px; }
+
+/* Audit completeness must preserve whole metric names and readable values. */
+#report table:has(#metrics) { min-width:360px; }
+#report #metrics td:first-child { white-space:nowrap; }
+#report #metrics td small { white-space:normal; overflow-wrap:anywhere; }
+@media(max-width:380px) { progress { width:82px; } }
+
+/* Date controls include native calendar icons, which need a minimum width. */
+.driver-inputs .dates { grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr)); }
+#budget-form .filters label:has(input[type=date]) { flex:1 1 160px; }
+#budget-form input[type=date] { width:100%; }
+
+#daily { font-size:16px; }
+
+/* Preserve words in fixed labels and headings; scroll instead of squeezing. */
+th,td,td:first-child,.comparegrid td { overflow-wrap:normal; word-break:normal; }
+#mix td:first-child,#rowBody td:nth-child(2),#report #metrics td small { overflow-wrap:anywhere; }
+#report table:has(#mix),#report table:has(#issues) { min-width:400px; }
+#report2 table:has(#sources2) { min-width:550px; }
+#report2 table:has(#sourceIssues) { min-width:450px; }
+#report2 table:has(#totals2) { min-width:620px; }
+.driver-table table { min-width:440px; }
+#experiment-result table { min-width:480px; }
