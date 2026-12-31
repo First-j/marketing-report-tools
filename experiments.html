@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A/B-проверка | Marketing Report Tools</title>
+<link rel="stylesheet" href="report.css"><link rel="stylesheet" href="experiments.css">
+<script defer src="experiments-core.js"></script><script defer src="experiments-ui.js"></script>
+<link rel="stylesheet" href="suite-nav.css"></head><body><main>
+<header><div class="brand"><i aria-hidden="true">M</i> Marketing Report Tools</div><span class="tag">OFFLINE</span></header>
+<nav id="suite-navigation" aria-label="Инструменты"><a href="index.html">Аудит CSV</a><a href="reconcile.html">Сверка двух отчётов</a><a href="budget.html">Темп бюджета</a><a href="drivers.html">Факторы результата</a><a href="experiments.html" aria-current="page">A/B-проверка</a></nav>
+<section class="intro"><div class="kicker">ЭКСПЕРИМЕНТЫ / БИНАРНАЯ МЕТРИКА</div><h1>Сигнал или шум?</h1>
+<p>Вариант B дал больше заказов. Насколько точна разница, имеет ли она практическое значение и можно ли вообще сравнивать группы?</p></section>
+<noscript>Для расчёта включите JavaScript. Данные не отправляются в сеть.</noscript>
+<section class="panel"><h2>Две группы, один исход</h2><p>Единица анализа: уникальный участник, назначенный в A или B один раз. Успех: участник достиг цели хотя бы раз. Не подставляйте клики, показы или число заказов вместо людей.</p>
+<div class="filters"><button id="example-clean" type="button">Пример: рост конверсии</button><button id="example-srm" type="button" class="secondary">Пример: сломанное распределение</button></div>
+<p id="scenario" class="small" role="status">Введите свои агрегированные числа или загрузите синтетический пример.</p>
+<div class="columns">
+<div class="sourcebox"><h3>A · Контроль</h3><label>Назначено участников<input id="na" inputmode="numeric" maxlength="12"></label><label>Участников с успехом<input id="xa" inputmode="numeric" maxlength="12"></label></div>
+<div class="sourcebox"><h3>B · Вариант</h3><label>Назначено участников<input id="nb" inputmode="numeric" maxlength="12"></label><label>Участников с успехом<input id="xb" inputmode="numeric" maxlength="12"></label></div>
+</div>
+<div class="filters"><label>Плановая доля A, %<input id="allocation" inputmode="decimal" maxlength="14" placeholder="Пусто = неизвестна"></label>
+<label>Минимально полезный эффект, п. п.<input id="threshold" inputmode="decimal" maxlength="14" placeholder="Например, 0,5"></label></div>
+<div class="assumptions"><strong>Что подтверждено устройством эксперимента?</strong>
+<label><input type="checkbox" id="independent">Назначение случайное; группы независимы, не пересекаются и не кластеризованы.</label>
+<label><input type="checkbox" id="fixed">Метрика, практический порог и срок зафиксированы заранее. Это единственная финальная проверка, без отбора сегментов.</label>
+<label><input type="checkbox" id="complete">Окно наблюдения одинаковое и завершено. Все назначенные участники учтены в исходной группе, исходы известны.</label></div>
+<button id="analyze" type="button">Проверить эксперимент</button><p id="exp-error" role="alert"></p></section>
+<section id="experiment-result" class="panel" hidden aria-live="polite"><div class="kicker">РЕЗУЛЬТАТ</div><h2 id="verdict"></h2>
+<p id="interpret"></p><ul id="reasons"></ul><div class="numbers"><div><small>Разница B − A</small><strong id="difference"></strong></div><div><small>Относительно A</small><strong id="relative"></strong></div></div>
+<div class="scroll"><table><caption>Номинальные 95%-е доверительные интервалы</caption><thead><tr><th>Показатель</th><th>Оценка</th><th>Интервал</th></tr></thead><tbody id="intervals"></tbody></table></div>
+<h3>Совпало ли распределение с планом?</h3><p id="srm"></p><p class="small">Отсутствие сигнала SRM не доказывает, что назначение работает правильно. Результат не подтверждает причинность сам по себе. При нарушении предпосылок номинальное покрытие интервалов не гарантируется.</p></section>
+<section class="panel"><div class="kicker">ДО СТАРТА</div><h2>Сколько участников набрать?</h2><p>План для нового эксперимента 50:50, двухстороннее α = 5 %, одна метрика и один фиксированный анализ. Введите предположения заранее, а не наблюдаемый эффект текущего теста.</p>
+<div class="filters"><label>База, %<input id="baseline" value="10" inputmode="decimal" maxlength="14"></label><label>Целевая конверсия, %<input id="target" value="12" inputmode="decimal" maxlength="14"></label>
+<label>Мощность<select id="power"><option value="80">80 %</option><option value="90">90 %</option></select></label></div>
+<button id="plan" type="button">Рассчитать выборку</button><p id="plan-result" role="status" aria-live="polite"></p></section>
+<details class="panel"><summary>Как считается и где метод не подходит</summary><p>Доли: двусторонний 95%-й интервал Уилсона без поправки на непрерывность. Разница B − A: гибридный интервал Ньюкомба (метод 10) из четырёх границ Уилсона. Относительное изменение: (B − A) / A, если A не равна нулю. Когда интервал содержит 0, направление эффекта не установлено. Это не доказательство равенства.</p>
+<p>SRM: χ² Пирсона по числу назначенных участников, 1 степень свободы, α = 0,001 (критическое значение ≈ 10,828). При ожидаемой группе меньше 5 тест не проводится. Если в одной группе меньше 10 успехов или неуспехов, содержательный вывод блокируется: это консервативное правило продукта, а не универсальный статистический закон.</p>
+<p>План: нормальная аппроксимация для двух независимых долей и равных групп; результат округляется вверх для каждой группы. Без запаса на потери. Для редких событий, кластеров, многовариантных и последовательных тестов нужен другой расчёт. Этот инструмент не оценивает прибыль, качество рандомизации или вероятность того, что B «победит».</p></details>
+<footer>Расчёт локальный · Без трекеров и внешних библиотек · Marketing Report Tools</footer>
+</main></body></html>

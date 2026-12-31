@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Сверьте фактические расходы с календарным планом и рассчитайте дневные лимиты на остаток рекламного периода. Без передачи данных.">
+<title>Темп рекламного бюджета · Marketing Report Tools</title>
+<link rel="stylesheet" href="report.css"><link rel="stylesheet" href="budget.css">
+<script defer src="audit-core.js"></script><script defer src="budget-core.js"></script><script defer src="budget-ui.js"></script>
+<link rel="stylesheet" href="suite-nav.css">
+</head>
+<body><main>
+<header><div class="brand"><i aria-hidden="true">M</i> Marketing Report Tools</div><span class="tag">OFFLINE</span></header>
+<nav id="suite-navigation" aria-label="Инструменты"><a href="index.html">Аудит CSV</a><a href="reconcile.html">Сверка двух отчётов</a><a href="budget.html" aria-current="page">Темп бюджета</a><a href="drivers.html">Факторы результата</a><a href="experiments.html">A/B-проверка</a></nav>
+<section class="intro"><span class="kicker">БЮДЖЕТ · КАЛЕНДАРНЫЙ ПЛАН</span><h1>Хватит ли бюджета до конца периода?</h1>
+<p>Сравните расход с планом по дням недели. Посмотрите, какой лимит остаётся на каждый день, и что изменится, если темп не снизится.</p></section>
+<noscript>Для расчёта включите JavaScript. Загрузка данных на сервер не требуется.</noscript>
+<form class="panel" id="budget-form">
+<h2>1. Задайте условия</h2><p>Один бюджет, один набор кампаний, одна валюта и одинаковый учёт НДС во всех строках. Дата среза включается в расчёт.</p>
+<div class="filters"><label>Бюджет, ₽<input id="budget" type="text" required inputmode="decimal" placeholder="12000"></label>
+<label>Начало<input id="start" required type="date"></label>
+<label>Конец<input id="end" required type="date"></label>
+<label>Срез на конец дня<input id="asof" required type="date"></label></div>
+<fieldset><legend>Веса дней недели</legend><div class="bweights">
+<label>Пн<input id="w0" type="number" value="1" min="0" max="100" step="1" required></label><label>Вт<input id="w1" type="number" value="1" min="0" max="100" step="1" required></label><label>Ср<input id="w2" type="number" value="1" min="0" max="100" step="1" required></label><label>Чт<input id="w3" type="number" value="1" min="0" max="100" step="1" required></label><label>Пт<input id="w4" type="number" value="1" min="0" max="100" step="1" required></label><label>Сб<input id="w5" type="number" value="1" min="0" max="100" step="1" required></label><label>Вс<input id="w6" type="number" value="1" min="0" max="100" step="1" required></label></div>
+<small>1 для всех дней означает равномерный план. Вес 2 даёт дню вдвое больше бюджета, чем 1; 0 исключает день из плана, но не из сверки.</small></fieldset>
+<h2>2. Добавьте дневные итоги</h2>
+<p>Формат: дата, расход и полнота. <b>final</b> означает закрытый день, <b>partial</b> &mdash; только известную часть расхода. Если расхода не было, укажите 0 и final. Пустая дата не считается нулём.</p>
+<label for="daily">CSV: date,spend,status</label><textarea id="daily" rows="6" spellcheck="false" maxlength="262145"></textarea>
+<div class="filters"><label>Или загрузите CSV (UTF-8, до 256 КиБ)<input type="file" accept=".csv,.tsv,.txt,text/csv" id="file"></label></div>
+<div class="filters"><button type="submit" id="calculate">Рассчитать</button><button class="bsecondary" id="clear-input" type="button">Свои данные</button><button class="bsecondary" id="demo" type="button">Пример: превышение плана</button><button class="bsecondary" id="gap-demo" type="button">Пример: пропуск данных</button></div>
+<p id="source-note" class="bsource" role="status"></p><p class="small">Ваши данные остаются в этой вкладке.</p><p id="status" role="status" aria-live="polite"></p>
+</form>
+<section id="result" hidden aria-label="Результат">
+<div class="panel"><span class="kicker">НА ДАТУ СРЕЗА</span><h2 id="finding"></h2><p id="result-source" class="bsource"></p><p id="instruction"></p>
+<div class="numbers" id="metrics"></div><p id="flags"></p></div>
+<div class="panel"><h2>Если сохранить прежний темп</h2><p id="scenarios"></p><small>Это сценарии по средним за календарные дни, а не прогноз с вероятностью. Не учитывают запланированные акции, выходные и сезонность.</small></div>
+<div class="panel"><h2>Дневные лимиты</h2><p>План фиксируется на весь период. Новый лимит распределяет только неизрасходованный остаток по весам будущих дней. Расчёт не меняет настройки площадки.</p>
+<div class="scroll" tabindex="0" aria-label="Календарь расходов с прокруткой"><table><caption id="caption"></caption><thead><tr><th>Дата</th><th>Статус</th><th>План, ₽</th><th>Факт, ₽</th><th>Новый лимит, ₽</th></tr></thead><tbody id="calendar"></tbody></table></div></div>
+</section>
+<details class="panel"><summary>Как проверить расчёт</summary><p>Накопленный план = бюджет × накопленный вес / вес всего периода с округлением вниз до копейки. Разница соседних накопленных планов образует сумму на день. Так все дни в сумме дают исходный бюджет, в том числе при неделимых копейках. Для остатка применяется тот же способ.</p>
+<p>Отклонение = факт минус план на дату среза. Остаток = бюджет минус подтверждённый расход. Сценарий = расход на дату среза плюс средний расход за все закрытые дни (или последние 7) × оставшиеся календарные дни, с округлением до копейки. Пропущенный или неполный день блокирует оба сценария и новые лимиты. Неполный расход считается нижней границей при условии, что все суммы неотрицательные и возвраты не включены.</p>
+<p>Рабочий диапазон: от 1 до 366 дней включительно, дата среза внутри периода. В CSV нужна одна строка на дату, без итогов по кампаниям, будущих операций, возвратов и отрицательных корректировок. Веса: 0–100. Допустимы разделители запятая, точка с запятой, вертикальная черта и табуляция; для суммы с десятичной запятой используйте другой разделитель или кавычки.</p></details>
+<footer>Marketing Report Tools · Локальный расчёт без аккаунта.</footer></main></body></html>

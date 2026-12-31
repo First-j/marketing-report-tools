@@ -1,0 +1,9 @@
+/* Module-specific UI additions; report.css supplies the shared shell. */
+main input:not([type=checkbox]){display:block;width:min(100%,15rem);padding:.55rem .65rem;border:1px solid #849e92;border-radius:.4rem;color:#17372e;background:#fff;margin:3px 0 10px}
+.assumptions{margin:.8rem 0 1rem}.assumptions label{font-weight:500;margin:.4rem 0}
+button.secondary{color:#194f40;background:#e1ebe5}button.secondary:hover{background:#cedfd5}
+#experiment-result caption{text-align:left;font-weight:700;color:#284c40}
+#experiment-result h3{font-size:1rem;margin:1rem 0 0}
+#experiment-result ul{color:#6e4715;padding-left:1.3rem}
+#exp-error:empty,#plan-result:empty{display:none}#exp-error,.invalid{color:#8c251a!important}
+summary{font-weight:700;cursor:pointer}summary:focus-visible{outline:2px solid #d8871c}
