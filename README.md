@@ -64,3 +64,30 @@ Exit codes: 0 audit completed (even with warnings); 1 issues detected with `--st
 - Run `python -m unittest discover -s tests -v`. If Node.js is available, the suite also compares full JSON results across both implementations on shared fixtures.
 
 Released under the [MIT License](LICENSE).
+
+
+## Marketing Reconciliation · Сверка двух отчётов
+
+Open `index.html` and follow **Сверка двух отчётов**, or open `reconcile.html` directly. Import two daily campaign exports, set the delimiter and decimal mark independently, review the observed date ranges, and confirm comparable scope and metric definitions. Use the synthetic demo to explore the UI with no client data. Filter the comparison by match status, discrepancies or campaign/date; the table is paginated (100 keys per page), and the JSON includes all keys and up to 250 detailed issues per source.
+
+Required columns: `date`, `campaign` (a shared unique campaign ID is preferable) and at least one of `spend`, `leads`, `orders`, `conversions`, `revenue`. Key equality means date converted to YYYY-MM-DD from YYYY-MM-DD or DD.MM.YYYY, and exact, case-sensitive campaign string including spaces. No fuzzy matching. If identifiers are renamed, normalize upstream using a confirmed mapping. Aggregate segmented exports upstream only when additive and nonoverlapping. Each file accepts up to 4 MiB, 25,000 nonblank records, 128 columns, 300,000 data cells and the same numeric limits as the auditor. Campaign keys accept at most 256 UTF-16 units and no control / bidi override characters.
+
+No comparable delta until the user confirms the same period, timezone, date basis, attribution, granularity, and each metric's definition and units. Check currencies, VAT, commissions, lead deduplication, order/payment status, cancellations and refunds. **Generic conversions are never treated as leads or orders; conversion value is not treated as revenue.** Costs and revenues must use the same basis. Lead and order counts must be whole nonnegative numbers; fractional attributed conversions remain supported. Refunds/negative adjustments must be handled separately upstream.
+
+A and B show valid amounts from a single row only. Repeated keys (including exact duplicates) are ambiguous; the side's numbers are withheld, never aggregated. Unmatched keys are not assumed to be zeros. Summary rows with exact names Total / Grand Total / Итого / Всего, invalid keys and wrong-width records are excluded with diagnostics; other aggregate labels may go undetected. A wrong-width row with a recognizable potential key marks that key ambiguous (its position may have shifted); the source tracks its uncertain count. No value is inferred. A malformed CSV/ambiguous headers stops computation. Δ is B − A, exact decimal string when both unique rows and confirmed metric values are present. It does not establish causality, fraud or lost sales. A full total for a metric is withheld unless all keys match uniquely, all values are valid, no records are excluded, and that field and scope were confirmed. If any record is excluded, all row and total deltas remain unavailable until the source is corrected: an excluded record could invalidate a seemingly unique key. Header-only and unmatched exports are not treated as zero activity.
+
+### CLI
+
+```sh
+python reconcile.py examples/ads-demo.csv examples/crm-demo.csv --b-decimal comma --scope-confirmed --compare spend --compare leads --compare orders --compare revenue
+python -m unittest discover -s tests -v
+```
+`--scope-confirmed` and each repeated `--compare` constitute your assertions; the app cannot infer them from numbers. JSON output includes campaign keys, dates, metric values and diagnostic lines (no full raw input rows); treat it as sensitive. Strict exit 1 on issues, missing/unconfirmed comparisons or nonzero row discrepancies (even cancelling ones); 2 on invalid input. If the metric does not exist in both files, strict mode intentionally signals incomplete reconciliation.
+
+### Как пользоваться сверкой
+
+1. Подготовьте две таблицы одной детализации: по одной строке на дату и кампанию. В столбце «Кампания» используйте одинаковое имя или единый идентификатор. Не смешивайте целевые действия, лиды, оплаченные и созданные заказы.
+2. Откройте `reconcile.html`, загрузите файлы A и B. Разделители и десятичные знаки задаются отдельно. Подтвердите сопоставимость только после проверки периода, часового пояса, атрибуции и определения каждого показателя. Демо использует вымышленные CSV с намеренными разрывами и повтором ключа.
+3. Фильтруйте таблицу: только A/B, неоднозначные ключи, пары с числовой разницей, не все дельты доступны. При отсутствии строки или значения отображается прочерк, а не ноль. При исключённых строках скрыты все дельты, потому что такая строка может относиться к любому ключу; полные итоги скрыты до полной сверки. Δ = B − A; это арифметическое расхождение, а не установленная ошибка.
+4. Скачайте JSON для внутреннего анализа. Он содержит названия кампаний, даты и показатели, поэтому не публикуйте реальные отчёты. Исходники не меняются, данные не отправляются на сервер.
+

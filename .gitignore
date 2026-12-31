@@ -10,3 +10,5 @@ outputs/
 *.xlsx
 *.xls
 !examples/demo.csv
+!examples/ads-demo.csv
+!examples/crm-demo.csv

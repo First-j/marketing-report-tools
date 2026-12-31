@@ -152,6 +152,6 @@ const MarketingAudit = (() => {
     const mix=campaigns && complete.spend>0n ? [...campaigns.entries()].sort((a,b)=>a[1]===b[1]?0:a[1]>b[1]?-1:1).slice(0,8).map(([name,v])=>({name,amount:String(v/UNIT)+(v%UNIT?"."+String(v%UNIT).padStart(6,"0").replace(/0+$/,""):""),share:Number((v*10000n+complete.spend/2n)/complete.spend)/100})):[];
     return {report,mix};
   }
-  return Object.freeze({audit,LIMIT});
+  return Object.freeze({audit,LIMIT,helpers:Object.freeze({records,parseNum,dateOK,strip,normalize,seps:Object.freeze(seps.slice())})});
 })();
 if(typeof module!=="undefined" && module.exports)module.exports=MarketingAudit;
