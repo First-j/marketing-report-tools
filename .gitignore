@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+outputs/
+# Keep local advertising exports out of public commits.
+*.csv
+*.tsv
+*.xlsx
+*.xls
+!examples/demo.csv
